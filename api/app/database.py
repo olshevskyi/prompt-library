@@ -1,7 +1,5 @@
-from collections.abc import Iterator
-
 from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 DATABASE_URL = "sqlite:///./prompts.db"
 
@@ -14,7 +12,7 @@ class Base(DeclarativeBase):
     pass
 
 
-def get_db() -> Iterator[Session]:
+def get_db():
     db = SessionLocal()
     try:
         yield db

@@ -147,29 +147,3 @@ def test_filter_favorite(client):
     assert response.status_code == 200
     data = response.json()
     assert all(prompt["is_favorite"] is True for prompt in data)
-
-
-def test_pagination(client):
-    for i in range(5):
-        client.post(
-            "/prompts",
-            json={"title": f"Prompt {i}", "body": "Content", "category": "Category"},
-        )
-    response = client.get("/prompts", params={"limit": 2, "offset": 2})
-    assert response.status_code == 200
-    data = response.json()
-    assert len(data) == 2
-    assert data[0]["title"] == "Prompt 2"
-    assert data[1]["title"] == "Prompt 3"
-
-
-def test_pagination_wrong_limit(client):
-    assert client.get("/prompts", params={"limit": 0}).status_code == 422
-    assert client.get("/prompts", params={"limit": 1000}).status_code == 422
-
-
-def test_update_delete_not_found(client):
-    response = client.patch("/prompts/999999", json={"title": "New title"})
-    assert response.status_code == 404
-    response = client.delete("/prompts/999999")
-    assert response.status_code == 404

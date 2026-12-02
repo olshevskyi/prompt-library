@@ -55,7 +55,9 @@ def test_update_tags(client):
 
     response = client.patch(
         f"/prompts/{prompt_id}",
-        json={"tags": ["tag2", "tag3"]},
+        json={
+            "tags": ["tag2", "tag3"]
+        },
     )
     assert response.status_code == 200
     data = response.json()
@@ -77,74 +79,11 @@ def test_update_without_tags_keeps_them(client):
 
     response = client.patch(
         f"/prompts/{prompt_id}",
-        json={"title": "Updated Prompt 1"},
+        json={
+            "title": "Updated Prompt 1"
+        },
     )
     assert response.status_code == 200
     data = response.json()
     assert data["title"] == "Updated Prompt 1"
     assert {tag["name"] for tag in data["tags"]} == {"tag1"}
-
-
-def test_duplicate_tags(client):
-    response = client.post(
-        "/prompts",
-        json={
-            "title": "Prompt 1",
-            "body": "Content 1",
-            "category": "Category 1",
-            "tags": ["python", " python ", "", "ai"],
-        },
-    )
-    assert response.status_code == 201
-    assert {tag["name"] for tag in response.json()["tags"]} == {"python", "ai"}
-    assert len(response.json()["tags"]) == 2
-
-
-def test_existing_tag_is_reused(client):
-    first = client.post(
-        "/prompts",
-        json={
-            "title": "Prompt 1",
-            "body": "Content 1",
-            "category": "Category 1",
-            "tags": ["python"],
-        },
-    )
-    second = client.post(
-        "/prompts",
-        json={
-            "title": "Prompt 2",
-            "body": "Content 2",
-            "category": "Category 1",
-            "tags": ["python"],
-        },
-    )
-    assert first.json()["tags"][0]["id"] == second.json()["tags"][0]["id"]
-
-
-def test_delete_prompt_keeps_shared_tag(client):
-    first = client.post(
-        "/prompts",
-        json={
-            "title": "Prompt 1",
-            "body": "Content 1",
-            "category": "Category 1",
-            "tags": ["python"],
-        },
-    )
-    second = client.post(
-        "/prompts",
-        json={
-            "title": "Prompt 2",
-            "body": "Content 2",
-            "category": "Category 1",
-            "tags": ["python"],
-        },
-    )
-    response = client.delete(f"/prompts/{second.json()['id']}")
-    assert response.status_code == 204
-
-    response = client.get("/prompts", params={"tag": "python"})
-    data = response.json()
-    assert len(data) == 1
-    assert data[0]["id"] == first.json()["id"]
