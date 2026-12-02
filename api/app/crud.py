@@ -50,9 +50,18 @@ def delete_prompt(db: Session, db_prompt: models.Prompt) -> None:
 
 
 def get_or_create_tags(db: Session, tag_names: list[str]) -> list[models.Tag]:
+    names = []
+    for name in tag_names:
+        name = name.strip()
+        if name and name not in names:
+            names.append(name)
+
+    existing = db.scalars(select(models.Tag).where(models.Tag.name.in_(names))).all()
+    existing_by_name = {tag.name: tag for tag in existing}
+
     tags = []
-    for name in set(tag_names):
-        tag = db.scalar(select(models.Tag).where(models.Tag.name == name))
+    for name in names:
+        tag = existing_by_name.get(name)
         if tag is None:
             tag = models.Tag(name=name)
             db.add(tag)

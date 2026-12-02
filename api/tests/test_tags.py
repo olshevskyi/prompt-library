@@ -83,3 +83,40 @@ def test_update_without_tags_keeps_them(client):
     data = response.json()
     assert data["title"] == "Updated Prompt 1"
     assert {tag["name"] for tag in data["tags"]} == {"tag1"}
+
+
+def test_duplicate_tags(client):
+    response = client.post(
+        "/prompts",
+        json={
+            "title": "Prompt 1",
+            "body": "Content 1",
+            "category": "Category 1",
+            "tags": ["python", " python ", "", "ai"],
+        },
+    )
+    assert response.status_code == 201
+    assert {tag["name"] for tag in response.json()["tags"]} == {"python", "ai"}
+    assert len(response.json()["tags"]) == 2
+
+
+def test_existing_tag_is_reused(client):
+    first = client.post(
+        "/prompts",
+        json={
+            "title": "Prompt 1",
+            "body": "Content 1",
+            "category": "Category 1",
+            "tags": ["python"],
+        },
+    )
+    second = client.post(
+        "/prompts",
+        json={
+            "title": "Prompt 2",
+            "body": "Content 2",
+            "category": "Category 1",
+            "tags": ["python"],
+        },
+    )
+    assert first.json()["tags"][0]["id"] == second.json()["tags"][0]["id"]
