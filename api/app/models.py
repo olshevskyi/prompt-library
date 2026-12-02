@@ -32,4 +32,5 @@ class Prompt(Base):
     updated_at: Mapped[datetime] = mapped_column(
         server_default=func.now(), onupdate=func.now(), nullable=False
     )
+    # no delete cascade: tags are shared between prompts
     tags: Mapped[list["Tag"]] = relationship(secondary=prompt_tags)

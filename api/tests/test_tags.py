@@ -120,3 +120,31 @@ def test_existing_tag_is_reused(client):
         },
     )
     assert first.json()["tags"][0]["id"] == second.json()["tags"][0]["id"]
+
+
+def test_delete_prompt_keeps_shared_tag(client):
+    first = client.post(
+        "/prompts",
+        json={
+            "title": "Prompt 1",
+            "body": "Content 1",
+            "category": "Category 1",
+            "tags": ["python"],
+        },
+    )
+    second = client.post(
+        "/prompts",
+        json={
+            "title": "Prompt 2",
+            "body": "Content 2",
+            "category": "Category 1",
+            "tags": ["python"],
+        },
+    )
+    response = client.delete(f"/prompts/{second.json()['id']}")
+    assert response.status_code == 204
+
+    response = client.get("/prompts", params={"tag": "python"})
+    data = response.json()
+    assert len(data) == 1
+    assert data[0]["id"] == first.json()["id"]
