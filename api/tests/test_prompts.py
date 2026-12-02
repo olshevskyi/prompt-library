@@ -166,3 +166,10 @@ def test_pagination(client):
 def test_pagination_wrong_limit(client):
     assert client.get("/prompts", params={"limit": 0}).status_code == 422
     assert client.get("/prompts", params={"limit": 1000}).status_code == 422
+
+
+def test_update_delete_not_found(client):
+    response = client.patch("/prompts/999999", json={"title": "New title"})
+    assert response.status_code == 404
+    response = client.delete("/prompts/999999")
+    assert response.status_code == 404
