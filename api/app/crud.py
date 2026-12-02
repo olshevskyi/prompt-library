@@ -14,10 +14,7 @@ def create_prompt(db: Session, prompt: schemas.PromptCreate) -> models.Prompt:
 
 
 def get_prompts(
-    db: Session,
-    category: str | None = None,
-    favorite: bool | None = None,
-    tag: str | None = None
+    db: Session, category: str | None = None, favorite: bool | None = None, tag: str | None = None
 ) -> list[models.Prompt]:
     stmt = select(models.Prompt)
     if category is not None:

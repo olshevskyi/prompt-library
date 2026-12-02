@@ -55,9 +55,7 @@ def test_update_tags(client):
 
     response = client.patch(
         f"/prompts/{prompt_id}",
-        json={
-            "tags": ["tag2", "tag3"]
-        },
+        json={"tags": ["tag2", "tag3"]},
     )
     assert response.status_code == 200
     data = response.json()
@@ -79,9 +77,7 @@ def test_update_without_tags_keeps_them(client):
 
     response = client.patch(
         f"/prompts/{prompt_id}",
-        json={
-            "title": "Updated Prompt 1"
-        },
+        json={"title": "Updated Prompt 1"},
     )
     assert response.status_code == 200
     data = response.json()

@@ -34,9 +34,7 @@ def get_prompt(prompt_id: int, db: DbSession):
 
 
 @router.patch("/{prompt_id}", response_model=schemas.PromptRead)
-def update_prompt(
-    prompt_id: int, prompt: schemas.PromptUpdate, db: DbSession
-):
+def update_prompt(prompt_id: int, prompt: schemas.PromptUpdate, db: DbSession):
     db_prompt = crud.get_prompt(db, prompt_id)
     if db_prompt is None:
         raise HTTPException(status_code=404, detail="Prompt not found")
