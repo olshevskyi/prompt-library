@@ -1,5 +1,5 @@
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app import models, schemas
 
@@ -14,15 +14,21 @@ def create_prompt(db: Session, prompt: schemas.PromptCreate) -> models.Prompt:
 
 
 def get_prompts(
-    db: Session, category: str | None = None, favorite: bool | None = None, tag: str | None = None
+    db: Session,
+    category: str | None = None,
+    favorite: bool | None = None,
+    tag: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
 ) -> list[models.Prompt]:
-    stmt = select(models.Prompt)
+    stmt = select(models.Prompt).options(selectinload(models.Prompt.tags))
     if category is not None:
         stmt = stmt.where(models.Prompt.category == category)
     if favorite is not None:
         stmt = stmt.where(models.Prompt.is_favorite == favorite)
     if tag is not None:
         stmt = stmt.where(models.Prompt.tags.any(models.Tag.name == tag))
+    stmt = stmt.order_by(models.Prompt.id).limit(limit).offset(offset)
     return list(db.scalars(stmt).all())
 
 

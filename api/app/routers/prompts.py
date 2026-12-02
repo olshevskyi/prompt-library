@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app import crud, schemas
@@ -21,8 +21,10 @@ def get_prompts(
     category: str | None = None,
     favorite: bool | None = None,
     tag: str | None = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
 ):
-    return crud.get_prompts(db, category=category, favorite=favorite, tag=tag)
+    return crud.get_prompts(db, category, favorite, tag, limit, offset)
 
 
 @router.get("/{prompt_id}", response_model=schemas.PromptRead)
