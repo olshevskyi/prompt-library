@@ -7,12 +7,11 @@ class PromptBase(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     body: str = Field(min_length=1)
     category: str = Field(min_length=1, max_length=50)
-    tags: list[str] = []
     is_favorite: bool = False
 
 
 class PromptCreate(PromptBase):
-    pass
+    tags: list[str] = Field(default_factory=list)
 
 
 class PromptUpdate(BaseModel):
@@ -33,5 +32,5 @@ class PromptRead(PromptBase):
     id: int
     created_at: datetime
     updated_at: datetime
-    tags: list[TagRead] = []
+    tags: list[TagRead] = Field(default_factory=list)
     model_config = ConfigDict(from_attributes=True)
