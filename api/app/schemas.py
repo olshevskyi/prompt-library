@@ -1,6 +1,9 @@
 from datetime import datetime
+from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
+
+TagName = Annotated[str, Field(max_length=50)]
 
 
 class PromptBase(BaseModel):
@@ -11,14 +14,14 @@ class PromptBase(BaseModel):
 
 
 class PromptCreate(PromptBase):
-    tags: list[str] = Field(default_factory=list)
+    tags: list[TagName] = Field(default_factory=list)
 
 
 class PromptUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=200)
     body: str | None = Field(default=None, min_length=1)
     category: str | None = Field(default=None, min_length=1, max_length=50)
-    tags: list[str] | None = None
+    tags: list[TagName] | None = None
     is_favorite: bool | None = None
 
 

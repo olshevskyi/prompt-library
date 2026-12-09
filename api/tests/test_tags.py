@@ -148,3 +148,31 @@ def test_delete_prompt_keeps_shared_tag(client):
     data = response.json()
     assert len(data) == 1
     assert data[0]["id"] == first.json()["id"]
+
+
+def test_tag_too_long(client):
+    response = client.post(
+        "/prompts",
+        json={
+            "title": "Prompt 1",
+            "body": "Content 1",
+            "category": "Category 1",
+            "tags": ["a" * 51],
+        },
+    )
+    assert response.status_code == 422
+
+    response = client.post(
+        "/prompts",
+        json={
+            "title": "Prompt 1",
+            "body": "Content 1",
+            "category": "Category 1",
+            "tags": ["a" * 50],
+        },
+    )
+    assert response.status_code == 201
+    prompt_id = response.json()["id"]
+
+    response = client.patch(f"/prompts/{prompt_id}", json={"tags": ["b" * 51]})
+    assert response.status_code == 422
