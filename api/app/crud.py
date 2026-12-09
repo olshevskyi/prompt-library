@@ -1,4 +1,5 @@
 from sqlalchemy import select
+from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session, selectinload
 
 from app import models, schemas
@@ -61,15 +62,13 @@ def get_or_create_tags(db: Session, tag_names: list[str]) -> list[models.Tag]:
         name = name.strip()
         if name and name not in names:
             names.append(name)
+    if not names:
+        return []
 
-    existing = db.scalars(select(models.Tag).where(models.Tag.name.in_(names))).all()
-    existing_by_name = {tag.name: tag for tag in existing}
+    # on conflict do nothing: no error if the tag was created by another request
+    stmt = insert(models.Tag).values([{"name": name} for name in names])
+    db.execute(stmt.on_conflict_do_nothing(index_elements=["name"]))
 
-    tags = []
-    for name in names:
-        tag = existing_by_name.get(name)
-        if tag is None:
-            tag = models.Tag(name=name)
-            db.add(tag)
-        tags.append(tag)
-    return tags
+    tags = db.scalars(select(models.Tag).where(models.Tag.name.in_(names))).all()
+    tags_by_name = {tag.name: tag for tag in tags}
+    return [tags_by_name[name] for name in names]
